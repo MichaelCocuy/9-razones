@@ -29,7 +29,7 @@
   addEventListener("resize", encuadrar);
   function luces() {
     const n = $("luces"); n.innerHTML = "";
-    n.classList.toggle("visible", actual.tipo !== "portada"); $("sonido").classList.toggle("visible", actual.tipo !== "portada");
+    n.classList.toggle("visible", actual.tipo !== "portada" && actual.tipo !== "explicacion"); $("sonido").classList.toggle("visible", actual.tipo !== "portada");
     CONFIG.razones.forEach((_, i) => {
       const b = document.createElement("button"), ya = abiertas.includes(i);
       b.type = "button"; b.textContent = i + 1; b.disabled = !disponible(i); b.className = ya ? "abierta" : "";
@@ -41,8 +41,7 @@
   }
   function verNumero(i, estallar) {
     actual = { tipo: "numero", i };
-    $("guia").textContent = i ? "Tu razón número " + (i + 1) + " te está esperando." : "Lee aquí cada razón y abre la casilla con su mismo número. Todas hoy o a tu ritmo.";
-    $("lema").hidden = i > 0;
+    $("guia").textContent = "Tu razón número " + (i + 1) + " te está esperando.";
     $("abrir").setAttribute("aria-label", "Descubrir la razón " + (i + 1));
     escena.ambiente(...AMBIENTE.numero); escena.ir("n" + (i + 1), estallar); escena.texto(.85);
     mostrar("numero"); luces();
@@ -65,10 +64,24 @@
       b.addEventListener("click", () => { if (escena.ocupada) return; ultima ? verFinal() : verNumero(i + 1, false); });
       partes.push(b);
     }
-    $("razon-texto").classList.toggle("larga", texto.length > 88);
+    $("razon-texto").classList.remove("explica"); $("razon-texto").classList.toggle("larga", texto.length > 88);
     pintarTexto(partes, estallar ? 1.6 : 1, texto.split(" ").length);
     mostrar("razon"); luces();
     setTimeout(() => escena.preparar(ultima ? "arbol" : "n" + (i + 2)), 3200);
+  }
+  /* Pantalla propia: solo avanza con su botón, que aparece cuando ya se pudo leer */
+  function explicar() {
+    actual = { tipo: "explicacion" };
+    escena.ambiente(...AMBIENTE.portada); escena.ir("calendario", true); escena.texto(1);
+    const titulo = "Este no es cualquier calendario de adviento.", idea = "Los demás se abren por días. Este se abre por cada una de las razones por las que te amo.";
+    const b = crear("button", "sigue", "Empezar por la razón 1"); b.type = "button";
+    const desde = performance.now();
+    b.addEventListener("click", () => { if (!escena.ocupada && (CALMA || performance.now() - desde > 4500)) verNumero(0, false); });
+    $("razon-texto").classList.remove("larga"); $("razon-texto").classList.add("explica");
+    const p = crear("p", "razon", ...palabras(idea)); p.querySelectorAll(".palabra").forEach((s, k) => s.style.setProperty("--i", k + 14));
+    pintarTexto([crear("p", "titular", ...palabras(titulo)), p, crear("p", "casilla", "Lee aquí cada razón y después abre la casilla con su mismo número."), b], 1.2, 34);
+    mostrar("razon"); luces();
+    setTimeout(() => escena.preparar("n1"), 3200);
   }
   function verFinal() {
     actual = { tipo: "final" };
@@ -96,7 +109,7 @@
     pulsando = automatico = false; carga = 0; document.body.classList.remove("pulsando"); setTimeout(() => document.body.style.setProperty("--avance", 0), 500);
     if (navigator.vibrate) navigator.vibrate([18, 40, 60]);
     Musica.estallido();
-    if (actual.tipo === "portada") verNumero(0, true); // siempre se empieza por la razón 1
+    if (actual.tipo === "portada") explicar(); // siempre se explica y se empieza por la razón 1
     else verRazon(actual.i, true);
   }
 
@@ -122,8 +135,8 @@
   $("sonido").addEventListener("click", () => $("sonido").setAttribute("aria-pressed", Musica.alternar()));
 
   // Los números se dibujan con la tipografía, así que primero debe cargar
-  Promise.race([document.fonts.load('600 100px "Bodoni Moda"', "123456789"), new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(() => {
+  Promise.race([Promise.all([document.fonts.load('600 100px "Bodoni Moda"', "123456789"), document.fonts.load('700 100px "Figtree"', "123456789")]), new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(() => {
     escena.texto(.5); mostrar("portada"); escena.empezar("caja", ...AMBIENTE.portada); luces();
-    setTimeout(() => escena.preparar("n1"), 900);
+    setTimeout(() => escena.preparar("calendario"), 900);
   });
 })();

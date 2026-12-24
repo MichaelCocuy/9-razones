@@ -39,9 +39,10 @@ Un acompañante digital para un calendario de sorpresas de nueve casillas. Quien
 | Paso | Qué pasa |
 | :--: | --- |
 | 1 | Se abre la página desde el QR y se mantiene presionada la caja de regalo. |
-| 2 | Aparece el número de la razón; se mantiene presionado para descubrirla. |
-| 3 | Se abre la casilla del calendario físico con el mismo número. |
-| 4 | Se repite hasta la razón 9, que cierra con una invitación. |
+| 2 | Una pantalla explica que este adviento no se abre por días, sino por razones. |
+| 3 | Aparece el número de la razón; se mantiene presionado para descubrirla. |
+| 4 | Se abre la casilla del calendario físico con el mismo número. |
+| 5 | Se repite hasta la razón 9, que cierra con una invitación. |
 
 ## Personalización
 

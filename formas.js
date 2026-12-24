@@ -278,12 +278,12 @@ const Formas = (() => {
 
   /* ----- Los números ----- */
   const numero = n => {
-    const c = document.createElement("canvas"); c.width = 300; c.height = 380;
+    const c = document.createElement("canvas"); c.width = 460; c.height = 380;
     const g = c.getContext("2d", { willReadFrequently: true });
-    g.font = '600 400px "Bodoni Moda", Georgia, serif'; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillText(n, 150, 335);
-    const d = g.getImageData(0, 0, 300, 380).data, lleno = (x, y) => x >= 0 && y >= 0 && x < 300 && y < 380 && d[(y * 300 + x) * 4 + 3] > 128, todo = [], borde = [];
-    let y0 = 380, y1 = 0, x0 = 300, x1 = 0;
-    for (let y = 0; y < 380; y++) for (let x = 0; x < 300; x++) if (lleno(x, y)) {
+    g.font = '600 400px "Bodoni Moda", Georgia, serif'; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.lineWidth = 7; g.lineJoin = "round"; g.strokeText(n, 230, 335); g.fillText(n, 230, 335); // el trazo refuerza las líneas finas
+    const d = g.getImageData(0, 0, 460, 380).data, lleno = (x, y) => x >= 0 && y >= 0 && x < 460 && y < 380 && d[(y * 460 + x) * 4 + 3] > 128, todo = [], borde = [];
+    let y0 = 380, y1 = 0, x0 = 460, x1 = 0;
+    for (let y = 0; y < 380; y++) for (let x = 0; x < 460; x++) if (lleno(x, y)) {
       y0 = min(y0, y); y1 = max(y1, y); x0 = min(x0, x); x1 = max(x1, x); todo.push([x, y]);
       if (!lleno(x + 1, y) || !lleno(x - 1, y) || !lleno(x, y + 1) || !lleno(x, y - 1)) borde.push([x, y]);
     }
@@ -296,10 +296,26 @@ const Formas = (() => {
     ];
   };
 
+  /* ----- La explicación: el calendario de nueve casillas ----- */
+  const calendario = () => {
+    const paso = .62, lado = .54, partes = [[5, aristas(0, 0, 0, 2.02, 2.02, .42), ORO, 1.1, 0], [2, caras(0, 0, -.02, 2.02, 2.02, .4), VINO, .8, 0]];
+    const c = document.createElement("canvas"); c.width = c.height = 120; const g = c.getContext("2d", { willReadFrequently: true });
+    g.font = '700 104px "Figtree", system-ui, sans-serif'; g.textAlign = "center"; g.textBaseline = "middle";
+    for (let n = 0; n < 9; n++) {
+      g.clearRect(0, 0, 120, 120); g.fillText(n + 1, 60, 64);
+      const d = g.getImageData(0, 0, 120, 120).data, px = []; for (let k = 0; k < 14400; k++) if (d[k * 4 + 3] > 128) px.push(k);
+      const x = (n % 3 - 1) * paso, y = (1 - floor(n / 3)) * paso;
+      partes.push([1.5, aristas(x, y, .22, lado, lado, .03), ROSA, 1.05, 0], [1.1, () => [x + (R() - .5) * lado, y + (R() - .5) * lado, .21], ROJO, .8, 0],
+        [2.6, () => { const k = elegir(px); return [x + ((k % 120 + R()) / 120 - .5) * .5, y - ((floor(k / 120) + R()) / 120 - .5) * .5, .26]; }, ORO_CLARO, 1.05, 0]);
+    }
+    partes.push([.8, () => [gauss() * 1.6, gauss() * 1.4, gauss()], ORO_CLARO, 1.3, 8]);
+    return partes;
+  };
+
   const razones = [casa, kintsugi, ojo, alas, abrazo, tinto, rosa, globo, galaxia];
 
   /* Convierte las partes en un arreglo listo para la GPU: x y z tamaño · r g b movimiento */
-  const ESCALA = { r1: [.93, 0], r3: [.86, .04], r4: [.76, 0], r5: [.98, .04], r9: [.9, 0], arbol: [.9, .12] };
+  const ESCALA = { r1: [.93, 0], r3: [.86, .04], r4: [.76, 0], r5: [.98, .04], r9: [.9, 0], arbol: [.9, .12], calendario: [.93, 0] };
   function hornear(partes, N, [esc, sube] = [1, 0]) {
     const total = partes.reduce((s, p) => s + p[0], 0), out = new Float32Array(N * 8), orden = new Uint32Array(N);
     for (let i = 0; i < N; i++) orden[i] = i;
@@ -315,5 +331,5 @@ const Formas = (() => {
     }
     return out;
   }
-  return { crear: (nombre, N) => hornear(nombre === "caja" ? caja() : nombre === "arbol" ? arbol() : nombre[0] === "n" ? numero(+nombre.slice(1)) : razones[(+nombre.slice(1) - 1) % razones.length](), N, ESCALA[nombre]) };
+  return { crear: (nombre, N) => hornear(nombre === "caja" ? caja() : nombre === "calendario" ? calendario() : nombre === "arbol" ? arbol() : nombre[0] === "n" ? numero(+nombre.slice(1)) : razones[(+nombre.slice(1) - 1) % razones.length](), N, ESCALA[nombre]) };
 })();

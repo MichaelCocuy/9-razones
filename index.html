@@ -35,7 +35,6 @@
 
   .para { font: italic 400 1.2rem/1.35 var(--titular); color: var(--suave); margin-top: 1.2vh; }
   h1 { font: 500 clamp(2.7rem, min(13.2vw, 8.4vh), 5rem)/.98 var(--titular); letter-spacing: -.025em; text-wrap: balance; }
-  .lema { font: 450 clamp(1.18rem, min(5.5vw, 3vh), 1.9rem)/1.3 var(--titular); text-wrap: balance; text-shadow: 0 0 24px rgba(11, 4, 16, .9), 0 1px 3px rgba(11, 4, 16, .7); }
   [hidden] { display: none !important; }
   .guia { margin-top: 12px; color: var(--suave); max-width: 32ch; text-wrap: balance; }
 
@@ -49,6 +48,8 @@
   @keyframes pulso { 50% { transform: scale(1.45); opacity: .7; } }
   .orden { margin-top: 10px; font-weight: 500; }
 
+  .titular { font: 500 clamp(1.6rem, min(7.6vw, 4.3vh), 2.6rem)/1.12 var(--titular); letter-spacing: -.015em; color: var(--oro); text-wrap: balance; }
+  .explica .razon { font-size: clamp(1.14rem, min(5.2vw, 2.9vh), 1.7rem); margin-top: 10px; }
   .te-amo { font: italic 400 1.35rem/1.2 var(--titular); color: var(--oro); }
   .razon { margin-top: 8px; font: 450 clamp(1.3rem, min(6.1vw, 3.35vh), 2.1rem)/1.3 var(--titular); letter-spacing: -.005em; text-wrap: balance; text-shadow: 0 0 24px rgba(11, 4, 16, .9), 0 1px 3px rgba(11, 4, 16, .7); }
   .larga .razon { font-size: clamp(1.18rem, min(5.5vw, 3vh), 1.9rem); }
@@ -101,7 +102,6 @@
   <!-- NÚMERO -->
   <section class="capa" id="numero">
     <div class="abajo">
-      <p class="lema" id="lema">Un calendario de adviento se abre por días. Este se abre por cada una de las razones por las que te amo.</p>
       <p class="guia" id="guia"></p>
       <button type="button" class="mantener" id="abrir"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40"/><circle class="avance" cx="42" cy="42" r="40" pathLength="100"/></svg><i></i></button>
       <p class="orden">Mantén presionado</p>
@@ -143,9 +143,9 @@ const CONFIG = {
 };
 /* ===================================================== */
 </script>
-<script src="formas.js"></script>
-<script src="escena.js"></script>
-<script src="musica.js"></script>
-<script src="regalo.js"></script>
+<script src="formas.js?v=6"></script>
+<script src="escena.js?v=6"></script>
+<script src="musica.js?v=6"></script>
+<script src="regalo.js?v=6"></script>
 </body>
 </html>
