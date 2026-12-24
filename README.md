@@ -12,9 +12,11 @@
 
 [**Ver la página →**](https://michaelcocuy.github.io/9-razones/)
 
-<img src="docs/portada.png" alt="Portada con farolillos subiendo sobre un cielo morado" width="260">
+<img src="docs/portada.png" alt="Portada: una pareja en un bote mira los farolillos sobre un lago de noche" width="260">
 &nbsp;&nbsp;
-<img src="docs/razones.png" alt="Rejilla con las nueve razones" width="260">
+<img src="docs/razones.png" alt="Los nueve faroles, cuatro ya encendidos" width="260">
+&nbsp;&nbsp;
+<img src="docs/carta.png" alt="Carta abierta con una de las razones" width="260">
 
 </div>
 
@@ -24,10 +26,11 @@ Un acompañante digital para un calendario de sorpresas de nueve casillas. Quien
 
 ## Características
 
-- **Un solo archivo.** Todo vive en `index.html`: sin frameworks, sin build y sin dependencias.
+- **Sin dependencias.** Todo vive en `index.html`, más las tipografías en `fonts/`: sin frameworks y sin build.
 - **Desbloqueo en orden.** La razón 1 está disponible desde el inicio; cada una habilita la que sigue.
-- **Carta animada.** Cada razón aparece en una carta que se escribe letra por letra, con una explosión de corazones.
-- **Cielo de farolillos.** Fondo morado con farolillos de papel dibujados en CSS, a distintas profundidades y velocidades.
+- **Carta con sello de lacre.** El sello se parte, el sobre se abre y la razón aparece como tinta sobre el papel.
+- **Cielo que se va llenando.** Cada razón es un farolillo; al leerla se enciende y el cielo, dibujado en `canvas`, gana más luces.
+- **Escena final.** Al cerrar la razón 9 el cielo se llena de faroles y aparece la invitación.
 - **Progreso guardado.** El avance se conserva en `localStorage`, así que puede cerrar la página y continuar después.
 - **Pensada para celular.** Diseño adaptable, con soporte para `prefers-reduced-motion` y navegación por teclado.
 
@@ -36,7 +39,7 @@ Un acompañante digital para un calendario de sorpresas de nueve casillas. Quien
 | Paso | Qué pasa |
 | :--: | --- |
 | 1 | Se abre la página desde el QR y se lee el instructivo. |
-| 2 | Se toca la razón que está brillando y se lee la carta. |
+| 2 | Se toca el farol que está brillando y se lee la carta. |
 | 3 | Se abre la casilla del calendario físico con el mismo número. |
 | 4 | Se repite hasta la razón 9, que cierra con una invitación. |
 
@@ -49,13 +52,13 @@ const CONFIG = {
   nombre: "...",     // a quién va dirigido
   de: "...",         // quién firma
   razones: [ ... ],  // las nueve razones, en orden
-  final: "..."       // mensaje extra que aparece en la última
+  final: { antes, invitacion, despedida } // escena que aparece tras la última
 };
 ```
 
 ## Vista previa
 
-Agrega `?preview` a la URL para desbloquear todas las razones sin recorrerlas en orden:
+Agrega `?preview` a la URL para desbloquear todas las razones sin recorrerlas en orden. En este modo no se guarda el avance:
 
 ```
 https://michaelcocuy.github.io/9-razones/?preview
@@ -76,13 +79,14 @@ El sitio se publica con GitHub Pages desde la rama `main`:
 ```
 .
 ├── index.html     # la página completa: estructura, estilos y lógica
-├── docs/          # capturas usadas en este README
+├── fonts/         # Rosarivo y Alegreya Sans (licencia OFL)
+├── docs/          # capturas e imagen para compartir el enlace
 └── README.md
 ```
 
 ## Tecnologías
 
-HTML5, CSS3 (animaciones con `@keyframes`, `clip-path` y `backdrop-filter`) y JavaScript sin librerías. Tipografías: Playfair Display y Poppins, servidas desde Google Fonts.
+HTML5, CSS3 (animaciones con `@keyframes` y `clip-path`), SVG, Canvas 2D y JavaScript sin librerías. Tipografías: Rosarivo y Alegreya Sans, incluidas en el repositorio.
 
 ---
 
