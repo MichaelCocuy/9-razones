@@ -39,10 +39,11 @@
     --suave: cubic-bezier(.2, .8, .2, 1);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { overflow-x: hidden; overflow-x: clip; }
   body {
     font: 400 1.125rem/1.5 var(--texto);
     color: var(--claro); background: var(--noche);
-    min-height: 100vh; overflow-x: hidden;
+    min-height: 100vh; overflow-x: hidden; overflow-x: clip;
     -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased;
   }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
@@ -195,7 +196,7 @@
   .palabra { animation: tinta .8s ease both; animation-delay: calc(2.15s + var(--i) * 75ms); }
   @keyframes tinta { from { opacity: 0; filter: blur(5px); } }
   .carta .rubrica { margin-top: 18px; text-align: right; font: italic 1.12rem var(--titular); color: #7d5a86; }
-  .talon { margin: 24px -21px 0; padding: 20px 21px 0; border-top: 2px dotted rgba(163, 34, 75, .38); text-align: center; line-height: 1.4; }
+  .talon { margin: 24px -21px 0; padding: 20px 21px 0; border-top: 2px dotted rgba(163, 34, 75, .38); text-align: center; line-height: 1.4; text-wrap: balance; }
   .talon strong { color: var(--lacre); }
   .carta button {
     display: block; width: 100%; margin-top: 16px; padding: 14px 20px 15px; border-radius: 999px;
@@ -625,7 +626,10 @@ function cuadro(ms, dt) {
     const lejos = Math.pow(f.t, .62), escala = f.s * (1 - .84 * lejos) * Math.min(1.35, .8 + W / 1800);
     const x = f.x * W + Math.sin(s * .22 + f.onda) * f.amp * W * (.4 + f.t);
     const a = Math.min(1, f.t * 14) * Math.min(1, (1 - f.t) * 5) * (.94 + .06 * Math.sin(s * 5 + f.onda * 9));
-    vivos.push({ x, y, escala, a, giro: Math.sin(s * .5 + f.onda) * .06 });
+    // la columna del texto queda despejada: ahí los faroles se atenúan
+    const centro = Math.max(0, 1 - Math.pow(Math.abs(x - W / 2) / Math.min(W * .46, 300), 4));
+    const alto = Math.max(0, Math.min(1, (H * (presencia > .5 ? .66 : 1.2) - y) / (H * .1)));
+    vivos.push({ x, y, escala, a: a * (1 - .74 * centro * alto), giro: Math.sin(s * .5 + f.onda) * .06 });
   }
   vivos.sort((p, q) => p.escala - q.escala);
 
