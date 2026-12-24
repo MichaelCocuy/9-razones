@@ -12,34 +12,34 @@
 
 [**Ver la página →**](https://michaelcocuy.github.io/9-razones/)
 
-<img src="docs/portada.png" alt="Portada: una pareja en un bote mira los farolillos sobre un lago de noche" width="260">
-&nbsp;&nbsp;
-<img src="docs/razones.png" alt="Los nueve faroles, cuatro ya encendidos" width="260">
-&nbsp;&nbsp;
-<img src="docs/carta.png" alt="Carta abierta con una de las razones" width="260">
+<img src="docs/portada.jpg" alt="Caja de regalo hecha de puntos de luz" width="230">
+&nbsp;
+<img src="docs/razones.jpg" alt="Rosa de luz con la razón número siete" width="230">
+&nbsp;
+<img src="docs/carta.jpg" alt="Tinto y piecitos de luz con la razón número seis" width="230">
 
 </div>
 
 ## Qué es
 
-Un acompañante digital para un calendario de sorpresas de nueve casillas. Quien recibe el regalo escanea un código QR, lee una razón en pantalla y luego abre la casilla física con el mismo número. Cada razón desbloquea la siguiente.
+Un acompañante digital para un calendario de sorpresas de nueve casillas. Quien recibe el regalo escanea un código QR, mantiene el dedo sobre la pantalla y cada razón aparece como una escultura de luz en 3D. Luego abre la casilla física con el mismo número.
 
 ## Características
 
-- **Sin dependencias.** Todo vive en `index.html`, más las tipografías en `fonts/`: sin frameworks y sin build.
-- **Desbloqueo en orden.** La razón 1 está disponible desde el inicio; cada una habilita la que sigue.
-- **Carta con sello de lacre.** El sello se parte, el sobre se abre y la razón aparece como tinta sobre el papel.
-- **Cielo que se va llenando.** Cada razón es un farolillo; al leerla se enciende y el cielo, dibujado en `canvas`, gana más luces.
-- **Escena final.** Al cerrar la razón 9 el cielo se llena de faroles y aparece la invitación.
-- **Progreso guardado.** El avance se conserva en `localStorage`, así que puede cerrar la página y continuar después.
-- **Pensada para celular.** Diseño adaptable, con soporte para `prefers-reduced-motion` y navegación por teclado.
+- **Esculturas de luz.** Más de 40.000 puntos forman una figura distinta para cada razón: una casa, un corazón reparado con oro, una mirada, unas alas, un abrazo, un tinto con piecitos, una rosa, un globo y una galaxia.
+- **Se vive con el dedo.** Mantener presionado reúne la luz hasta que estalla; arrastrar gira la figura.
+- **Escena final.** Después de la razón 9 aparece un árbol de Navidad con la invitación.
+- **Música generada en vivo.** Una cajita de música hecha con Web Audio, sin archivos y con botón para silenciar.
+- **Desbloqueo en orden y progreso guardado** en `localStorage`.
+- **Pensada para celular.** Ajusta sola la calidad si el equipo se queda corto; funciona con teclado y respeta `prefers-reduced-motion`.
+- **Sin dependencias.** WebGL 2 directo, sin librerías ni build.
 
 ## Cómo funciona
 
 | Paso | Qué pasa |
 | :--: | --- |
-| 1 | Se abre la página desde el QR y se lee el instructivo. |
-| 2 | Se toca el farol que está brillando y se lee la carta. |
+| 1 | Se abre la página desde el QR y se mantiene presionada la caja de regalo. |
+| 2 | Aparece el número de la razón; se mantiene presionado para descubrirla. |
 | 3 | Se abre la casilla del calendario físico con el mismo número. |
 | 4 | Se repite hasta la razón 9, que cierra con una invitación. |
 
@@ -64,7 +64,7 @@ Agrega `?preview` a la URL para desbloquear todas las razones sin recorrerlas en
 https://michaelcocuy.github.io/9-razones/?preview
 ```
 
-Para probar en local basta con abrir `index.html` en el navegador.
+Para probar en local basta con abrir `index.html` en el navegador. La figura de cada razón se define en `formas.js`, en el mismo orden.
 
 ## Despliegue
 
@@ -78,15 +78,18 @@ El sitio se publica con GitHub Pages desde la rama `main`:
 
 ```
 .
-├── index.html     # la página completa: estructura, estilos y lógica
-├── fonts/         # Rosarivo y Alegreya Sans (licencia OFL)
-├── docs/          # capturas e imagen para compartir el enlace
-└── README.md
+├── index.html     # estructura, estilos y textos (CONFIG)
+├── formas.js      # las esculturas
+├── escena.js      # motor WebGL: partículas, transiciones y resplandor
+├── regalo.js      # recorrido, gestos y avance
+├── musica.js      # cajita de música
+├── fonts/         # Bodoni Moda y Figtree (licencia OFL)
+└── docs/          # capturas e imagen para compartir el enlace
 ```
 
 ## Tecnologías
 
-HTML5, CSS3 (animaciones con `@keyframes` y `clip-path`), SVG, Canvas 2D y JavaScript sin librerías. Tipografías: Rosarivo y Alegreya Sans, incluidas en el repositorio.
+HTML5, CSS3, WebGL 2 (GLSL), Web Audio y JavaScript sin librerías. Tipografías: Bodoni Moda y Figtree, incluidas en el repositorio.
 
 ---
 
