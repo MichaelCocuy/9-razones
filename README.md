@@ -30,7 +30,7 @@ Un acompañante digital para un calendario de sorpresas de nueve casillas. Quien
 - **Se vive con el dedo.** Mantener presionado reúne la luz hasta que estalla; arrastrar gira la figura.
 - **Escena final.** Después de la razón 9 aparece un árbol de Navidad con la invitación.
 - **Música generada en vivo.** Una cajita de música hecha con Web Audio, sin archivos y con botón para silenciar.
-- **Desbloqueo en orden y progreso guardado** en `localStorage`.
+- **Desbloqueo en orden.** Al abrirla siempre empieza en la razón 1; las ya leídas quedan disponibles en los números de abajo (`localStorage`).
 - **Pensada para celular.** Ajusta sola la calidad si el equipo se queda corto; funciona con teclado y respeta `prefers-reduced-motion`.
 - **Sin dependencias.** WebGL 2 directo, sin librerías ni build.
 

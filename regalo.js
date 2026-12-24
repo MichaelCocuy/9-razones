@@ -9,7 +9,6 @@
   if (!PREVIA) try { const p = JSON.parse(localStorage.getItem(CLAVE)); if (Array.isArray(p)) abiertas = p.filter(n => Number.isInteger(n) && n >= 0 && n < TOTAL); } catch (e) {}
   const guardar = () => { if (!PREVIA) try { localStorage.setItem(CLAVE, JSON.stringify(abiertas)); } catch (e) {} };
   const disponible = i => PREVIA || i === 0 || abiertas.includes(i) || abiertas.includes(i - 1);
-  const pendiente = () => { let i = 0; while (abiertas.includes(i)) i++; return i; };
 
   // Fondo y luz de cada escena
   const AMBIENTE = { portada: ["#2a0718", "#8f1d4a"], numero: ["#1f0a26", "#70264f"], final: ["#06211c", "#1b6b52"],
@@ -63,7 +62,7 @@
     const ultima = i === TOTAL - 1, partes = [crear("p", "te-amo palabra", "Te amo…"), crear("p", "razon", ...palabras(texto)), casilla];
     if (!ultima || CONFIG.final) {
       const b = crear("button", "sigue", ultima ? "Hay una última sorpresa" : "Ir a la razón " + (i + 2)); b.type = "button";
-      b.addEventListener("click", () => { if (escena.ocupada) return; ultima ? verFinal() : abiertas.includes(i + 1) ? verRazon(i + 1, false) : verNumero(i + 1, false); });
+      b.addEventListener("click", () => { if (escena.ocupada) return; ultima ? verFinal() : verNumero(i + 1, false); });
       partes.push(b);
     }
     $("razon-texto").classList.toggle("larga", texto.length > 88);
@@ -97,7 +96,7 @@
     pulsando = automatico = false; carga = 0; document.body.classList.remove("pulsando"); setTimeout(() => document.body.style.setProperty("--avance", 0), 500);
     if (navigator.vibrate) navigator.vibrate([18, 40, 60]);
     Musica.estallido();
-    if (actual.tipo === "portada") { const i = pendiente(); i < TOTAL ? verNumero(i, true) : verRazon(TOTAL - 1, true); }
+    if (actual.tipo === "portada") verNumero(0, true); // siempre se empieza por la razón 1
     else verRazon(actual.i, true);
   }
 
@@ -125,6 +124,6 @@
   // Los números se dibujan con la tipografía, así que primero debe cargar
   Promise.race([document.fonts.load('600 100px "Bodoni Moda"', "123456789"), new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(() => {
     escena.texto(.5); mostrar("portada"); escena.empezar("caja", ...AMBIENTE.portada); luces();
-    setTimeout(() => { const i = pendiente(); if (i < TOTAL) escena.preparar("n" + (i + 1)); }, 900);
+    setTimeout(() => escena.preparar("n1"), 900);
   });
 })();
