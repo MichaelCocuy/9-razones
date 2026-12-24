@@ -42,7 +42,8 @@
   }
   function verNumero(i, estallar) {
     actual = { tipo: "numero", i };
-    $("guia").textContent = i ? "Tu razón número " + (i + 1) + " te está esperando." : "Cada número es una casilla de tu calendario: aquí lees la razón y allá encuentras la sorpresa. Todas hoy o una por día, a tu ritmo.";
+    $("guia").textContent = i ? "Tu razón número " + (i + 1) + " te está esperando." : "Lee aquí cada razón y abre la casilla con su mismo número. Todas hoy o a tu ritmo.";
+    $("lema").hidden = i > 0;
     $("abrir").setAttribute("aria-label", "Descubrir la razón " + (i + 1));
     escena.ambiente(...AMBIENTE.numero); escena.ir("n" + (i + 1), estallar); escena.texto(.85);
     mostrar("numero"); luces();
