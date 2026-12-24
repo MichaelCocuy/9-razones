@@ -12,7 +12,7 @@
 
 [**Ver la página →**](https://michaelcocuy.github.io/9-razones/)
 
-<img src="docs/portada.jpg" alt="Caja de regalo hecha de puntos de luz" width="230">
+<img src="docs/portada.jpg" alt="Dedicatoria escrita con estrellas" width="230">
 &nbsp;
 <img src="docs/razones.jpg" alt="Rosa de luz con la razón número siete" width="230">
 &nbsp;
@@ -28,6 +28,7 @@ Un acompañante digital para un calendario de sorpresas de nueve casillas. Quien
 
 - **Esculturas de luz.** Más de 40.000 puntos forman una figura distinta para cada razón: una casa, un corazón reparado con oro, una mirada, unas alas, un abrazo, un tinto con piecitos, una rosa, un globo y una galaxia.
 - **Se vive con el dedo.** Mantener presionado reúne la luz hasta que estalla; arrastrar gira la figura.
+- **Dedicatoria con estrellas.** Al abrir la página, las estrellas escriben para quién es y se convierten en la caja; al final escriben la despedida.
 - **Escena final.** Después de la razón 9 aparece un árbol de Navidad con la invitación.
 - **Música generada en vivo.** Una cajita de música hecha con Web Audio, sin archivos y con botón para silenciar.
 - **Desbloqueo en orden.** Al abrirla siempre empieza en la razón 1; las ya leídas quedan disponibles en los números de abajo (`localStorage`).
@@ -50,10 +51,10 @@ Todo el contenido editable está en el objeto `CONFIG`, al inicio del `<script>`
 
 ```js
 const CONFIG = {
-  nombre: "...",     // a quién va dirigido
-  de: "...",         // quién firma
-  razones: [ ... ],  // las nueve razones, en orden
-  final: { antes, invitacion, despedida } // escena que aparece tras la última
+  dedicatoria: [ ... ], // frase inicial escrita con estrellas
+  cierre: [ ... ],      // frase final escrita con estrellas
+  razones: [ ... ],     // las nueve razones, en orden
+  final: { antes, invitacion } // escena que aparece tras la última
 };
 ```
 

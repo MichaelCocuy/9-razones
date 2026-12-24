@@ -312,6 +312,30 @@ const Formas = (() => {
     return partes;
   };
 
+  /* ----- Frases escritas con estrellas: [texto, tamaño, "claro" u "oro"] ----- */
+  const letrero = lineas => {
+    const A = 1000, k = 2.24 / A, c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }), partes = [];
+    const fuente = t => 'italic 500 ' + t + 'px "Bodoni Moda", Georgia, serif';
+    const medidas = lineas.map(([texto, tam]) => { g.font = fuente(100); return min(tam, 94000 / g.measureText(texto).width); });
+    const altos = medidas.map(t => t * 1.12), total = altos.reduce((a, b) => a + b, 0);
+    let y = total / 2;
+    lineas.forEach(([texto, , tono], n) => {
+      const t = medidas[n], H = Math.ceil(t * 1.6); c.width = A; c.height = H;
+      g.font = fuente(t); g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = max(3, t * .012); g.lineJoin = "round"; g.strokeText(texto, A / 2, H / 2); g.fillText(texto, A / 2, H / 2);
+      const d = g.getImageData(0, 0, A, H).data, px = []; for (let q = 0; q < A * H; q++) if (d[q * 4 + 3] > 110) px.push(q);
+      const cy = y - altos[n] / 2, a = () => { const q = elegir(px); return [(q % A + R() - A / 2) * k, (cy - (floor(q / A) + R() - H / 2)) * k, gauss() * .012]; };
+      const peso = sqrt(px.length) / 10, col = tono === "oro" ? ORO : hex("#ff9dbb");
+      partes.push([peso * .8, a, col, .95, 0], [peso * .14, a, BLANCO, 1.5, 8]);
+      y -= altos[n];
+    });
+    // destellos de cuatro puntas y cielo estrellado alrededor
+    const alto = total * k / 2, brillos = Array.from({ length: 16 }, () => [(R() * 2 - 1) * 1.15, (R() < .5 ? 1 : -1) * (alto * .55 + R() * .75), (R() - .5) * .5, .04 + R() * R() * .11]);
+    partes.push([4.5, () => { const [x, yy, z, r] = elegir(brillos), q = pow(R(), 2.2) * r * (R() < .5 ? -1 : 1), v = R() < .5; return [x + (v ? 0 : q) + gauss() * .003, yy + (v ? q * 1.5 : 0) + gauss() * .003, z]; }, BLANCO, 1.1, 8],
+      [2.5, () => [gauss() * 1.9, gauss() * 2.4, gauss() * 1.2], CELESTE, 1.15, 8]);
+    return partes;
+  };
+  const polvo = () => [[1, () => [gauss() * 2.6, gauss() * 3, gauss() * 1.6], hex("#8d86d8"), 1, 8]];
+
   const razones = [casa, kintsugi, ojo, alas, abrazo, tinto, rosa, globo, galaxia];
 
   /* Convierte las partes en un arreglo listo para la GPU: x y z tamaño · r g b movimiento */
@@ -331,5 +355,5 @@ const Formas = (() => {
     }
     return out;
   }
-  return { crear: (nombre, N) => hornear(nombre === "caja" ? caja() : nombre === "calendario" ? calendario() : nombre === "arbol" ? arbol() : nombre[0] === "n" ? numero(+nombre.slice(1)) : razones[(+nombre.slice(1) - 1) % razones.length](), N, ESCALA[nombre]) };
+  return { crear: (nombre, N) => hornear(nombre === "caja" ? caja() : nombre === "polvo" ? polvo() : nombre === "dedicatoria" || nombre === "cierre" ? letrero(CONFIG[nombre]) : nombre === "calendario" ? calendario() : nombre === "arbol" ? arbol() : nombre[0] === "n" ? numero(+nombre.slice(1)) : razones[(+nombre.slice(1) - 1) % razones.length](), N, ESCALA[nombre]) };
 })();

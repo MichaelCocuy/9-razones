@@ -2,8 +2,8 @@
 (() => {
   const CLAVE = "nueve-razones-abiertas", PREVIA = new URLSearchParams(location.search).has("preview"); // ?preview abre todo y no guarda avance
   const CALMA = matchMedia("(prefers-reduced-motion: reduce)").matches, TOTAL = CONFIG.razones.length, $ = id => document.getElementById(id);
-  document.querySelectorAll("[data-nombre]").forEach(e => e.textContent = CONFIG.nombre);
-  document.querySelectorAll("[data-de]").forEach(e => e.textContent = CONFIG.de);
+  const decir = lineas => lineas.map(l => l[0]).join(" ");
+  $("para").textContent = decir(CONFIG.dedicatoria);
 
   let abiertas = [];
   if (!PREVIA) try { const p = JSON.parse(localStorage.getItem(CLAVE)); if (Array.isArray(p)) abiertas = p.filter(n => Number.isInteger(n) && n >= 0 && n < TOTAL); } catch (e) {}
@@ -11,17 +11,19 @@
   const disponible = i => PREVIA || i === 0 || abiertas.includes(i) || abiertas.includes(i - 1);
 
   // Fondo y luz de cada escena
-  const AMBIENTE = { portada: ["#2a0718", "#8f1d4a"], numero: ["#1f0a26", "#70264f"], final: ["#06211c", "#1b6b52"],
+  const AMBIENTE = { estrellas: ["#0a0826", "#2d2470"], portada: ["#2a0718", "#8f1d4a"], numero: ["#1f0a26", "#70264f"], final: ["#06211c", "#1b6b52"],
     razones: [["#2b1009", "#9a4a1e"], ["#2c0614", "#a3163f"], ["#241003", "#8a4a12"], ["#07182b", "#2a6fa3"], ["#130c33", "#5a3cb0"], ["#2a0d08", "#9c3a22"], ["#22050f", "#8c1238"], ["#0a1238", "#3c50b8"], ["#0b0726", "#55268c"]] };
 
   let escena = null;
   try { escena = crearEscena($("lienzo"), CALMA); } catch (e) { console.error(e); }
-  if (!escena) { document.body.classList.add("sin-gl"); const nada = () => {}; escena = { empezar: nada, ambiente: nada, ir: nada, preparar: nada, juntar: nada, texto: nada, encuadrar: nada, dedo: nada, arrastrar: nada, ocupada: false }; }
+  if (!escena) { document.body.classList.add("sin-gl"); const nada = () => {}; escena = { empezar: nada, ambiente: nada, ir: nada, preparar: nada, juntar: nada, texto: nada, quieta: nada, encuadrar: nada, dedo: nada, arrastrar: nada, ocupada: false }; }
 
   /* ----- Pantallas ----- */
-  let actual = { tipo: "portada" };
+  let actual = { tipo: "dedicatoria" };
   const encuadrar = () => {
     const capa = document.querySelector(".capa.activa"); if (!capa) return;
+    escena.quieta(capa.id === "estrellas");
+    if (capa.id === "estrellas") return escena.encuadrar(innerHeight * .06, innerHeight * .88);
     const para = capa.querySelector(".para");
     escena.encuadrar(para ? para.getBoundingClientRect().bottom + 6 : 16, capa.querySelector(".abajo").getBoundingClientRect().top - 8);
   };
@@ -29,7 +31,7 @@
   addEventListener("resize", encuadrar);
   function luces() {
     const n = $("luces"); n.innerHTML = "";
-    n.classList.toggle("visible", actual.tipo !== "portada" && actual.tipo !== "explicacion"); $("sonido").classList.toggle("visible", actual.tipo !== "portada");
+    n.classList.toggle("visible", !["dedicatoria", "portada", "explicacion"].includes(actual.tipo)); $("sonido").classList.toggle("visible", !["dedicatoria", "portada"].includes(actual.tipo));
     CONFIG.razones.forEach((_, i) => {
       const b = document.createElement("button"), ya = abiertas.includes(i);
       b.type = "button"; b.textContent = i + 1; b.disabled = !disponible(i); b.className = ya ? "abierta" : "";
@@ -86,19 +88,43 @@
   function verFinal() {
     actual = { tipo: "final" };
     const f = CONFIG.final;
+    const b = crear("button", "sigue", "Una cosita más"); b.type = "button";
+    b.addEventListener("click", () => { if (!escena.ocupada) verCierre(); });
     escena.ambiente(...AMBIENTE.final); escena.ir("arbol", true); escena.texto(1); Musica.estallido();
     $("razon-texto").classList.remove("larga");
-    pintarTexto([crear("p", "te-amo palabra", f.antes), crear("p", "razon", ...palabras(f.invitacion)), crear("p", "firma", f.despedida, document.createElement("br"), CONFIG.de)], 2.4, f.invitacion.split(" ").length);
+    pintarTexto([crear("p", "te-amo palabra", f.antes), crear("p", "razon", ...palabras(f.invitacion)), b], 2.4, f.invitacion.split(" ").length);
     mostrar("razon"); luces();
+  }
+
+  /* ----- Frases con estrellas: así empieza y así termina ----- */
+  let turno;
+  function verDedicatoria() {
+    actual = { tipo: "dedicatoria" };
+    $("frase").textContent = decir(CONFIG.dedicatoria); mostrar("estrellas");
+    escena.empezar("polvo", ...AMBIENTE.estrellas); escena.ir("dedicatoria", false); luces();
+    setTimeout(() => escena.preparar("caja"), 2600);
+    turno = setTimeout(verPortada, 7500);
+  }
+  function verPortada() {
+    if (actual.tipo !== "dedicatoria") return;
+    clearTimeout(turno); actual = { tipo: "portada" };
+    escena.texto(.5); escena.ambiente(...AMBIENTE.portada); escena.ir("caja", false); mostrar("portada"); luces();
+    setTimeout(() => escena.preparar("calendario"), 2600);
+  }
+  function verCierre() {
+    actual = { tipo: "cierre" };
+    $("frase").textContent = decir(CONFIG.cierre);
+    escena.texto(0); escena.ambiente(...AMBIENTE.estrellas); escena.ir("cierre", true); Musica.estallido();
+    mostrar("estrellas"); luces();
   }
 
   /* ----- Mantener presionado ----- */
   const DURA = 1.5; let carga = 0, pulsando = false, automatico = false, previo = 0;
   const espera = () => actual.tipo === "portada" || actual.tipo === "numero";
-  function pulsar(auto) { if (!espera() || escena.ocupada || pulsando) return; pulsando = true; automatico = !!auto; document.body.classList.add("pulsando"); previo = performance.now(); requestAnimationFrame(cargar); }
+  function pulsar(auto) { if (!espera() || pulsando) return; pulsando = true; automatico = !!auto; document.body.classList.add("pulsando"); previo = performance.now(); requestAnimationFrame(cargar); }
   function soltar() { if (automatico) return; pulsando = false; }
   function cargar(ms) {
-    const dt = Math.min(.1, Math.max(0, ms - previo) / 1000); previo = ms;
+    const dt = escena.ocupada ? 0 : Math.min(.1, Math.max(0, ms - previo) / 1000); previo = ms; // si la figura aún se está armando, espera
     carga = Math.max(0, Math.min(1, carga + (pulsando ? dt / DURA : -dt * 2.2)));
     document.body.style.setProperty("--avance", carga); escena.juntar(carga);
     if (carga >= 1) return completar();
@@ -118,6 +144,7 @@
   addEventListener("pointerdown", e => {
     Musica.despertar();
     if (e.button || e.target.closest("nav, #sonido, .sigue")) return;
+    if (actual.tipo === "dedicatoria" && !escena.ocupada) verPortada(); // un toque adelanta la dedicatoria
     ultimo = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId };
     escena.dedo(e.clientX, e.clientY, true); pulsar(false);
   });
@@ -135,8 +162,7 @@
   $("sonido").addEventListener("click", () => $("sonido").setAttribute("aria-pressed", Musica.alternar()));
 
   // Los números se dibujan con la tipografía, así que primero debe cargar
-  Promise.race([Promise.all([document.fonts.load('600 100px "Bodoni Moda"', "123456789"), document.fonts.load('700 100px "Figtree"', "123456789")]), new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(() => {
-    escena.texto(.5); mostrar("portada"); escena.empezar("caja", ...AMBIENTE.portada); luces();
-    setTimeout(() => escena.preparar("calendario"), 900);
+  Promise.race([Promise.all([document.fonts.load('600 100px "Bodoni Moda"', "123456789"), document.fonts.load('italic 500 100px "Bodoni Moda"', "abc"), document.fonts.load('700 100px "Figtree"', "123456789")]), new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(() => {
+    verDedicatoria();
   });
 })();

@@ -14,7 +14,7 @@ function crearEscena(lienzo, calma) {
   layout(location=0) in vec4 a; layout(location=1) in vec4 ca;
   layout(location=2) in vec4 b; layout(location=3) in vec4 cb;
   layout(location=4) in vec4 s;
-  uniform float t, mezcla, junta, espejo, px, dpr, viaje, brillo, latido;
+  uniform float t, mezcla, junta, espejo, px, dpr, viaje, brillo, latido, calmo;
   uniform vec2 pantalla, centro, giro; uniform vec3 dedo;
   out vec3 color;
   mat2 rot(float g){ float c=cos(g), n=sin(g); return mat2(c,-n,n,c); }
@@ -45,8 +45,8 @@ function crearEscena(lienzo, calma) {
     vec3 p=mix(pa,pb,m);
     p+=azar*arco*viaje*(.55+1.5*s.y*s.y);
     p.xz=rot(arco*viaje*(1.4*(s.z-.2)))*p.xz;
-    p+=.012*sin(t*vec3(.9,1.1,.7)+s.xyz*40.);
-    p*=1.+latido*.035;
+    p+=mix(.012,.0025,calmo)*sin(t*vec3(.9,1.1,.7)+s.xyz*40.);
+    p*=1.+latido*.035*(1.-calmo*.8);
     p.xz=rot(giro.x)*p.xz; p.yz=rot(giro.y)*p.yz;
     float piso=-1.32;
     if (espejo>.5) p.y=2.*piso-p.y;
@@ -59,9 +59,10 @@ function crearEscena(lienzo, calma) {
     float foco=abs(p.z-.25);
     float tam=mix(a.w,b.w,m)*(1.15+.8*s.x*s.x)*(1.+foco*.55)/w;
     float luz=mix(la,lb,m)*brillo/(1.+foco*foco*1.1)*(1.+junta*.5)*(1.+f*1.2);
-    if (espejo>.5) { luz*=.2*smoothstep(-3.1,piso,p.y); tam*=1.7; }
+    if (espejo>.5) { luz*=.2*smoothstep(-3.1,piso,p.y)*(1.-.65*calmo); tam*=1.7; }
     // con poca densidad en ruta conviene más luz; reunidos, menos
     luz*=mix(1.,.16,j*(1.-m));
+    tam*=1.-.4*calmo; luz*=1.+.25*calmo;
     gl_PointSize=max(1.,tam*dpr*1.25);
     color=mix(ca.rgb,cb.rgb,m)*luz;
     gl_Position=vec4(clip,0.,1.);
@@ -88,7 +89,7 @@ function crearEscena(lienzo, calma) {
   precision mediump float; in vec2 uv; uniform sampler2D tex; uniform vec2 paso; out vec4 o;
   void main(){ vec3 c=texture(tex,uv).rgb*.227; c+=(texture(tex,uv+paso*1.385).rgb+texture(tex,uv-paso*1.385).rgb)*.316; c+=(texture(tex,uv+paso*3.231).rgb+texture(tex,uv-paso*3.231).rgb)*.0703; o=vec4(c,1.); }`;
   const FSFIN = `#version 300 es
-  precision highp float; in vec2 uv; uniform sampler2D tex, b1, b2; uniform vec3 fondo, halo; uniform vec2 pantalla, centro; uniform float t, destello, limite, corte, px; out vec4 o;
+  precision highp float; in vec2 uv; uniform sampler2D tex, b1, b2; uniform vec3 fondo, halo; uniform vec2 pantalla, centro; uniform float t, destello, limite, corte, px, calmo; out vec4 o;
   float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
   void main(){
     vec2 p=(uv-.5)*pantalla-centro; float u=min(pantalla.x,pantalla.y*.6);
@@ -98,7 +99,7 @@ function crearEscena(lienzo, calma) {
     // piso: una franja de luz donde se apoya la figura
     float y=(p.y/px+1.32)*.42; c+=halo*exp(-y*y*220.)*exp(-p.x*p.x/(u*u)*2.5)*.22;
     c*=smoothstep(1.75,.45,length((uv-.5)*vec2(1.1,1.35))*1.35);
-    vec3 luz=texture(tex,uv).rgb+texture(b1,uv).rgb*.7+texture(b2,uv).rgb*.42;
+    vec3 luz=texture(tex,uv).rgb+(texture(b1,uv).rgb*.7+texture(b2,uv).rgb*.42)*(1.-.68*calmo);
     luz*=mix(1.,.36,limite*smoothstep(corte+.015,corte-.06,uv.y));
     c+=luz; c+=(halo+.12)*destello*exp(-d*d*1.4)*2.;
     c=1.-exp(-c*1.35); c=pow(c,vec3(1./2.2));
@@ -156,7 +157,7 @@ function crearEscena(lienzo, calma) {
 
   /* ----- Estado ----- */
   const est = { de: "caja", a: "caja", mezcla: 1, dur: 2.8, junta: 0, juntaMeta: 0, destello: 0, viaje: 1, giro: [0, 0], vel: [0, 0], arrastre: [0, 0], dedo: [0, 0, 0], toque: 0, latido: 0,
-    fondo: [0, 0, 0], halo: [0, 0, 0], fondoMeta: [0, 0, 0], haloMeta: [0, 0, 0], limite: 0, marco: null, meta: null };
+    fondo: [0, 0, 0], halo: [0, 0, 0], fondoMeta: [0, 0, 0], haloMeta: [0, 0, 0], limite: 0, vaiven: 1, vaivenMeta: 1, marco: null, meta: null };
   const lin = h => [1, 3, 5].map(k => Math.pow(parseInt(h.slice(k, k + 2), 16) / 255, 2.2));
 
   function pasada(o, prog, entrada, paso) {
@@ -181,7 +182,8 @@ function crearEscena(lienzo, calma) {
     for (const k of [0, 1]) { e.arrastre[k] += e.vel[k] * dt; e.vel[k] *= Math.exp(-dt * 2.2); if (!e.dedo[2]) e.arrastre[k] *= Math.exp(-dt * .55); }
     for (let k = 0; k < 3; k++) { e.fondo[k] += (e.fondoMeta[k] - e.fondo[k]) * s(1.6); e.halo[k] += (e.haloMeta[k] - e.halo[k]) * s(1.6); }
     const l = (reloj * 1.1) % 1; e.latido = Math.exp(-Math.pow((l - .1) * 14, 2)) + .6 * Math.exp(-Math.pow((l - .32) * 14, 2));
-    e.giro[0] = Math.sin(reloj * .42) * .42 + e.arrastre[0]; e.giro[1] = -.17 + Math.sin(reloj * .3) * .04 + e.arrastre[1];
+    e.vaiven += (e.vaivenMeta - e.vaiven) * s(2);
+    e.giro[0] = Math.sin(reloj * .42) * .42 * e.vaiven + e.arrastre[0]; e.giro[1] = -.17 * e.vaiven + Math.sin(reloj * .3) * .04 + e.arrastre[1];
 
     // la figura ocupa el espacio libre que deja el texto: [centro, radio, inicio del texto]
     e.marco = e.marco.map((v, k) => v + (e.meta[k] - v) * s(3));
@@ -193,7 +195,7 @@ function crearEscena(lienzo, calma) {
     gl.drawArrays(gl.POINTS, 0, MOTAS);
     gl.useProgram(puntos.p); gl.bindVertexArray(vao);
     const u = puntos.u;
-    gl.uniform1f(u.t, reloj); gl.uniform1f(u.mezcla, e.mezcla); gl.uniform1f(u.junta, e.junta); gl.uniform1f(u.px, px); gl.uniform1f(u.dpr, D); gl.uniform1f(u.viaje, calma ? 0 : e.viaje); gl.uniform1f(u.latido, calma ? 0 : e.latido);
+    const calmo = Math.max(0, Math.min(1, (1 - e.vaiven) / .78)); gl.uniform1f(u.calmo, calmo); gl.uniform1f(u.t, reloj); gl.uniform1f(u.mezcla, e.mezcla); gl.uniform1f(u.junta, e.junta); gl.uniform1f(u.px, px); gl.uniform1f(u.dpr, D); gl.uniform1f(u.viaje, calma ? 0 : e.viaje); gl.uniform1f(u.latido, calma ? 0 : e.latido);
     gl.uniform1f(u.brillo, .5 * (42000 / dibujados) * Math.pow(px / D / 150, 1.2)); gl.uniform2f(u.pantalla, W, H); gl.uniform2f(u.centro, 0, cy); gl.uniform2f(u.giro, e.giro[0], e.giro[1]);
     gl.uniform3f(u.dedo, e.dedo[0] * D - W / 2, H / 2 - e.dedo[1] * D - cy, calma ? 0 : e.toque * (1 - Math.min(1, e.junta * 3)));
     gl.uniform1f(u.espejo, 1); gl.drawArrays(gl.POINTS, 0, dibujados >> 1);
@@ -204,7 +206,7 @@ function crearEscena(lienzo, calma) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.useProgram(fin.p);
     [[0, "tex", tex[0]], [1, "b1", tex[1]], [2, "b2", tex[3]]].forEach(([k, n, o]) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, o.x); gl.uniform1i(fin.u[n], k); });
     gl.uniform3fv(fin.u.fondo, e.fondo); gl.uniform3fv(fin.u.halo, e.halo); gl.uniform2f(fin.u.pantalla, W, H); gl.uniform2f(fin.u.centro, 0, cy);
-    gl.uniform1f(fin.u.t, reloj); gl.uniform1f(fin.u.destello, calma ? 0 : e.destello); gl.uniform1f(fin.u.limite, e.limite); gl.uniform1f(fin.u.corte, 1 - e.marco[2] * D / H); gl.uniform1f(fin.u.px, px);
+    gl.uniform1f(fin.u.t, reloj); gl.uniform1f(fin.u.destello, calma ? 0 : e.destello); gl.uniform1f(fin.u.limite, e.limite); gl.uniform1f(fin.u.corte, 1 - e.marco[2] * D / H); gl.uniform1f(fin.u.px, px); gl.uniform1f(fin.u.calmo, calmo);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
@@ -217,6 +219,8 @@ function crearEscena(lienzo, calma) {
     preparar(nombre) { figura(nombre); },
     juntar(v) { est.juntaMeta = v; if (est.mezcla >= 1 && v > est.junta) est.junta = v; },
     encuadrar(desde, hasta) { est.meta = [(desde + hasta) / 2, Math.max(60, (hasta - desde) / 2), hasta]; if (!est.marco) est.marco = [...est.meta]; },
+    // las frases casi no giran, para que se lean
+    quieta(si) { est.vaivenMeta = si ? .22 : 1; },
     texto(v) { est.limite = v; },
     dedo(x, y, activo) { est.dedo = [x, y, activo ? 1 : 0]; },
     arrastrar(dx, dy, dt) { const k = .0075; est.arrastre[0] += dx * k; est.arrastre[1] = Math.max(-.7, Math.min(.9, est.arrastre[1] + dy * k * .6)); est.vel = [dx * k / dt * .5, 0]; },
